@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": "ACT-1001",
+      "portfolio_id": "PORT-001",
+      "type": "capital_call",
+      "effective_date": "2026-01-15T00:00:00Z",
+      "currency": "GBP",
+      "amount": -250000,
+      "source_system": "addepar"
+    },
+    {
+      "id": "ACT-1002",
+      "portfolio_id": "PORT-001",
+      "type": "distribution",
+      "effective_date": "2026-02-04T00:00:00Z",
+      "currency": "GBP",
+      "amount": 75000,
+      "source_system": "addepar"
+    },
+    {
+      "id": "ACT-1003",
+      "portfolio_id": "PORT-001",
+      "type": "trade_settlement",
+      "effective_date": "2026-02-10T00:00:00Z",
+      "currency": "USD",
+      "amount": -125000,
+      "source_system": "addepar"
+    }
+  ]
+}
+

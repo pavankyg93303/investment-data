@@ -1,0 +1,85 @@
+{
+  "name": "pl_call_and_consume_investment_activity_api",
+  "properties": {
+    "parameters": {
+      "portfolioId": {
+        "type": "string",
+        "defaultValue": "PORT-001"
+      },
+      "apiBaseUrl": {
+        "type": "string",
+        "defaultValue": "https://api.addepar.example"
+      }
+    },
+    "variables": {
+      "activityCount": {
+        "type": "Integer"
+      }
+    },
+    "activities": [
+      {
+        "name": "Call Investment Activity API",
+        "type": "WebActivity",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.00:05:00",
+          "retry": 3,
+          "retryIntervalInSeconds": 30
+        },
+        "typeProperties": {
+          "method": "GET",
+          "url": {
+            "value": "@concat(pipeline().parameters.apiBaseUrl, '/portfolios/', pipeline().parameters.portfolioId, '/activity')",
+            "type": "Expression"
+          },
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer @{AzureKeyVaultSecretValue}"
+          }
+        }
+      },
+      {
+        "name": "Consume API Response",
+        "type": "SetVariable",
+        "dependsOn": [
+          {
+            "activity": "Call Investment Activity API",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "variableName": "activityCount",
+          "value": {
+            "value": "@length(activity('Call Investment Activity API').output.data)",
+            "type": "Expression"
+          }
+        }
+      },
+      {
+        "name": "Only Continue When API Returned Rows",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Consume API Response",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@greater(variables('activityCount'), 0)",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [],
+          "ifFalseActivities": []
+        }
+      }
+    ],
+    "annotations": [
+      "Template showing direct Web Activity output consumption. For larger responses, land raw JSON to ADLS and use Copy Activity or Python transformations."
+    ]
+  }
+}
